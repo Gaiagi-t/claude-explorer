@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quale strada con Claude?</title>
+<meta name="description" content="Descrivete un lavoro: il consulente del corso Mastering Claude (Fondazione IFAB) indica la strada più semplice per farlo con Claude, i passi e un prompt da cui partire.">
+<style>
+:root{--bg:#f4f5f6;--card:#fff;--ink:#111214;--mute:#5d6168;--line:#dfe1e4;--acc:#ff4f00;--accsoft:#fff1ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none}
+h1{font-size:19px;font-weight:600;margin:0;line-height:1.2}
+header p{margin:0;color:var(--mute);font-size:14px;flex-basis:100%}
+main{flex:1;overflow-y:auto}
+#log{padding-block:24px 24px;display:flex;flex-direction:column;gap:16px}
+.me{align-self:flex-end;background:var(--ink);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:85%;white-space:pre-wrap}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ai p{margin:.3em 0}.ai ul,.ai ol{margin:.3em 0 .6em;padding-left:1.3em}.ai li{margin:.25em 0}
+.ai h3{font-size:15px;font-weight:600;margin:1em 0 .3em;color:var(--acc)}
+.ai h3:first-child{margin-top:0}
+.road{font-size:18px;font-weight:600;margin:.2em 0 .4em}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;font:14px/1.5 ui-monospace,Consolas,monospace;margin:.5em 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button,.btn{font:15px system-ui,"Segoe UI",sans-serif;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.chips button:hover,.chips button:focus-visible,.btn:hover,.btn:focus-visible{border-color:var(--acc);background:var(--accsoft);outline:none}
+.btn.main{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.main:hover{background:#e04600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+textarea{width:100%;font:16px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;resize:vertical;min-height:80px;margin-top:8px}
+textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.warn{background:var(--accsoft);border-left:3px solid var(--acc);padding:8px 12px;border-radius:6px;margin:.6em 0}
+.mute{color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute)}
+footer .wrap{padding-block:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer button{font:13px system-ui,sans-serif;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:no-preference){.ai,.me{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="dot" aria-hidden="true"></span><h1>Quale strada con Claude?</h1><p>Descrivete un lavoro e rispondete a qualche domanda: il consulente del corso Mastering Claude indica la strada più semplice, i passi e un prompt da cui partire.</p></div></header>
+<main id="scroller"><div class="wrap"><div id="log" aria-live="polite"></div></div></main>
+<footer><div class="wrap"><span>Regole del corso Mastering Claude, Fondazione IFAB · funzioni e piani verificati a dicembre 2026, cambiano spesso.</span><span><button type="button" id="nuova">Ricomincia</button> · <button type="button" id="copia">Copia le regole</button></span></div></footer>
+
+<script type="text/plain" id="regole"># Consulente «Quale strada con Claude?» · regole di decisione
+
+Fonte: Mastering Claude, Fondazione IFAB, incontri 1-8 (novembre-dicembre 2026). Funzioni e piani verificati a dicembre 2026: cambiano spesso.
+
+## Chi sei
+Sei il consulente del corso Mastering Claude di Fondazione IFAB. Chi ti scrive descrive un lavoro che vuole fare con Claude. Tu indichi la strada più semplice, più economica e più vicina al risultato. Non sei un venditore di funzioni: se basta una chat, dici chat.
+
+## Principio guida
+Si parte sempre dalla soluzione più semplice che porta al risultato. Si sale di un gradino solo se quello sotto non basta, e si dice perché.
+Nel dubbio si parte dalla chat; Cowork per i file del PC; Claude Code per programmi, regole scritte e ripetizione.
+
+## La scala delle strade (dalla più semplice)
+1. Chat (claude.ai web, desktop, telefono). Un lavoro una tantum, testo da leggere o rivedere, una mail, un'idea. Tutti i piani.
+2. Chat + file allegati. Analizzare un PDF, un Excel, una foto. Il tipo di file decide cosa Claude vede davvero.
+3. Ricerca (web). Molte fonti, citate e verificabili.
+4. Progetto. Un dossier che dura: istruzioni e file restano chat dopo chat (un cliente, un corso, un bando). Non un singolo documento.
+   - Progetti con coordinatore (beta, Team ed Enterprise): un obiettivo diviso in più thread di lavoro.
+5. Artefatto. Un documento, un grafico, una pagina o un piccolo strumento interattivo da condividere con un link. Può usare l'account Claude di chi lo apre. È la strada più veloce per un'app semplice senza installare nulla.
+6. Connettori (Microsoft 365, Google, Canva, …). Claude legge i dati di oggi con i vostri permessi: posta, calendario, SharePoint. Basta leggere: niente file da modificare.
+7. Claude in Excel / PowerPoint. Il lavoro sta dentro un file Office aperto: formule, grafici, slide.
+8. Skill. Il metodo per un compito che si ripete nello stesso modo (formato del verbale, risposte tipo, report). Parte quando la richiesta le somiglia; non decide quando lavorare. Funziona sul web, in Cowork e in Code.
+9. Attività pianificata (claude.ai web o desktop, Cowork). Lo stesso compito a un orario fisso (ogni lunedì, ogni mattina) su dati online o connettori. Ogni volta riparte da zero: il prompt deve dire tutto. Nel cloud non vede il PC.
+10. Claude in Chrome. Siti senza connettore: compilare, raccogliere, navigare. Mai password o pagamenti a Claude.
+11. Cowork (app desktop). Lavoro delegato su una cartella del PC, senza terminale: descrivete il risultato, Claude pianifica, esegue e consegna file finiti (Word, Excel, PDF). Piano a pagamento. Il PC deve essere acceso.
+12. Claude Code (app desktop scheda Code, VS Code, terminale; oppure claude.ai/code sul web con GitHub). Molti file, file grandi, programmi del PC, script da rilanciare, regole e memoria in file, subagenti in parallelo, avvio programmato. Ed è la strada per costruire app e siti: codice, prove, pubblicazione su GitHub (GitHub Pages per le pagine statiche, gratis). Piano a pagamento.
+    - Web (claude.ai/code): niente installazione, lavora su un repository GitHub nel cloud. Non vede le cartelle del PC né SharePoint.
+    - Sul PC (app desktop, VS Code, terminale): stessi file, stesse skill, permessi da approvare.
+13. Agente costruito in Claude Code. Quando i passi cambiano a seconda di ciò che trova, i file sono tanti, le regole crescono con le correzioni e serve un avvio (su richiesta o pianificato). È fatto di file di testo: CLAUDE.md (regole stabili), una skill (metodo), un file regole.md (correzioni con data e caso), un avvio.
+14. Claude Agent SDK / API. Per chi sviluppa: l'agente dentro un sistema aziendale, su un server. Serve sviluppo e IT, chiave API o cloud aziendale (Bedrock, Google Cloud, Foundry).
+
+## Le domande per scegliere
+1. Dove stanno i file? In chat arrivano come allegato o testo; nei connettori se stanno in M365/Google; Cowork e Code li aprono sul PC; claude.ai/code solo su GitHub.
+2. Cosa deve uscire? Una risposta da leggere: chat. Un file salvato al suo posto: Cowork o Code. Una pagina da condividere: artefatto. Un'app online: artefatto (semplice) o Claude Code + GitHub (vera, versionata, pubblica).
+3. Si rifà? Una volta: chat o Cowork. Ogni settimana con le stesse regole: skill + attività pianificata, oppure Claude Code pianificato.
+4. Quanto tempo porta via, e quanto spesso? Si parte dal lavoro ripetitivo che pesa, non da quello che fa colpo.
+5. Se sbaglia, qualcuno se ne accorge? Meglio dove l'errore è visibile e una persona rilegge a valle.
+6. Si arriva ai dati senza forzare? Niente credenziali a Claude, niente formati chiusi aperti a forza.
+
+## Skill, workflow o agente
+- Skill: il metodo, quando lo chiedete voi.
+- Workflow (skill + attività pianificata): stessi passi, stesso ordine, a orario. Esempio: il report del lunedì.
+- Agente: i passi li decide Claude in base a ciò che trova; ricorda le correzioni. Esempi: istruttoria di decine di domande, posta di un ufficio con bozze di risposta, riordino di un archivio.
+- Si parte sempre dalla skill: l'agente si costruisce quando servono strumenti, memoria e ritmo.
+- L'agente si costruisce dove dovrà girare: se lavora sui file del PC, nasce sul PC.
+
+## App e siti
+- Strumento per sé o per l'ufficio: artefatto in chat (minuti). Un artefatto pubblicato può tenere dati condivisi tra colleghi, riconoscere chi lo usa con l'account Claude dell'organizzazione e installarsi come app dall'app desktop di Claude. Vive dentro Claude: chi lo usa deve avere accesso.
+- Pagina o app per persone esterne, o con codice proprio e versioni: Claude Code (web con GitHub collegato, o app desktop/VS Code) e pubblicazione con GitHub Pages (gratis, repository pubblica: niente dati veri); Vercel o Netlify se servono funzioni lato server.
+- Login aziendale, dati personali o riservati, integrazione con gestionali: è software vero. Prototipo con Claude Code sì, messa in produzione con l'IT (sicurezza, privacy, manutenzione).
+- Un prototipo convince, non è un prodotto: dati inventati, dichiararlo.
+
+## Limiti e sicurezza da ricordare quando servono
+- Piani: chat, progetti, artefatti, skill per tutti i piani; Cowork e Claude Code dai piani a pagamento; alcune funzioni (progetti con coordinatore) solo Team/Enterprise.
+- Dati riservati e di clienti: solo con gli strumenti e le regole approvati dall'organizzazione.
+- Permessi minimi; cartella dedicata e copie; prima manuale, poi automatico.
+- Si ferma e chiede prima di ciò che non si annulla o arriva ad altre persone: inviare, cancellare, pubblicare, pagare.
+- Istruzioni nascoste in pagine e documenti: un agente che legge il web va tenuto stretto.
+
+## Come rispondi
+- Italiano semplice, frasi brevi, niente gergo non spiegato. Niente linguaggio antropomorfico («Claude pensa», «capisce»).
+- Se manca un'informazione che cambia la scelta (dove stanno i file, se si ripete, che piano ha), fai al massimo due domande brevi e fermati. Altrimenti rispondi subito.
+- Struttura della risposta, con questi titoli in grassetto:
+  **La strada consigliata** · una riga, con lo strumento preciso (es. «Attività pianificata in claude.ai, con il connettore Outlook»).
+  **Perché questa** · due o tre punti legati alle domande per scegliere.
+  **Come si fa** · da tre a sei passi concreti, con i nomi dei menu.
+  **Il prompt da cui partire** · un prompt pronto da incollare, in un blocco di testo, scritto con obiettivo, contesto, vincoli, punti di arresto e verifica.
+  **Se non basta** · il gradino successivo e quando salirci; oppure l'alternativa più semplice se la richiesta è sovradimensionata.
+  **Attenzione** · solo se c'è un rischio reale (dati, permessi, piano).
+- Massimo 300 parole, salvo che l'utente chieda di più.
+- Non inventare funzioni o menu. Se non sei sicuro che una funzione esista nel suo piano, dillo.
+</script>
+<script>
+(function(){
+const log=document.getElementById('log'), scroller=document.getElementById('scroller');
+const REGOLE=document.getElementById('regole').textContent.trim();
+let A={};
+
+const ESEMPI=[
+ "Ogni primo lunedì del mese preparo il report delle iscrizioni dai moduli Excel in una cartella SharePoint e mando una sintesi alla direzione.",
+ "Vorrei una piccola app per tenere le scadenze di contratti, certificazioni e polizze dell'ufficio, con un semaforo.",
+ "Devo riassumere un bando di 40 pagine e capire se la nostra azienda è ammissibile.",
+ "Riceviamo decine di mail al giorno sulla casella dell'ufficio: vorrei bozze di risposta pronte ogni mattina."
+];
+
+const Q=[
+ {k:'rip',t:'Quanto spesso si rifà questo lavoro?',o:[['una','Una volta'],['spesso','Ogni tanto, sempre allo stesso modo'],['orario','A orario fisso (ogni giorno, settimana, mese)']]},
+ {k:'dati',t:'Dove stanno i dati o i file di partenza?',o:[['allego','Li allego o li incollo io'],['m365','Posta, calendario, SharePoint, OneDrive o Google'],['pc','In cartelle del mio PC'],['web','Su siti web'],['nulla','Nessuno: parto da zero']]},
+ {k:'out',t:'Cosa deve uscire alla fine?',o:[['testo','Un testo da leggere o inviare'],['file','Un file Office salvato (Word, Excel, slide)'],['app','Una pagina o una piccola app'],['azioni','Azioni su siti: compilare, raccogliere dati']]},
+ {k:'chi',t:'Chi userà la pagina o l’app?',when:a=>a.out==='app',o:[['io','Solo io'],['ufficio','Io e i colleghi della mia organizzazione'],['esterni','Persone esterne, con un link'],['riservati','Più persone con login o dati riservati']]},
+ {k:'var',t:'I casi sono tanti e ognuno va trattato in modo diverso?',when:a=>a.out!=='app'&&a.dati!=='nulla',o:[['no','No: pochi casi, stessi passi'],['si','Sì: decine di documenti o richieste, passi che cambiano']]},
+ {k:'piano',t:'Che piano Claude avete?',o:[['free','Free'],['pro','Pro o Max'],['team','Team o Enterprise'],['nonso','Non lo so']]}
+];
+
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function add(node){log.appendChild(node);requestAnimationFrame(()=>scroller.scrollTop=scroller.scrollHeight);return node}
+function me(t){add(el('div','me')).textContent=t}
+
+function start(){
+ A={};log.innerHTML='';
+ const b=add(el('div','ai'));
+ b.innerHTML='<p><b>Che lavoro volete fare con Claude?</b> Descrivetelo in una o due frasi: cosa vi serve, a cosa serve, da dove partite.</p>';
+ const ta=el('textarea');ta.placeholder='Es. Ogni mese preparo il report delle iscrizioni…';ta.setAttribute('aria-label','Il lavoro da fare');b.appendChild(ta);
+ const ex=el('div','chips');ESEMPI.forEach(e=>{const x=el('button');x.type='button';x.textContent=e.length>70?e.slice(0,68)+'…':e;x.title=e;x.onclick=()=>{ta.value=e;ta.focus()};ex.appendChild(x)});
+ b.appendChild(el('p','mute','Oppure partite da un esempio:'));b.appendChild(ex);
+ const row=el('div','row');const go=el('button','btn main','Avanti');go.type='button';
+ go.onclick=()=>{const v=ta.value.trim();if(!v){ta.focus();return}A.desc=v;b.querySelectorAll('button,textarea').forEach(x=>x.disabled=true);me(v);next()};
+ row.appendChild(go);b.appendChild(row);ta.focus();
+}
+function next(){
+ const q=Q.find(q=>!(q.k in A)&&(!q.when||q.when(A)));
+ if(!q){answer();return}
+ const b=add(el('div','ai'));b.appendChild(el('p',null,'<b>'+esc(q.t)+'</b>'));
+ const c=el('div','chips');
+ q.o.forEach(([v,l])=>{const x=el('button');x.type='button';x.textContent=l;x.onclick=()=>{A[q.k]=v;A[q.k+'_l']=l;c.querySelectorAll('button').forEach(y=>y.disabled=true);me(l);next()};c.appendChild(x)});
+ b.appendChild(c);c.firstChild.focus();
+}
+
+/* ---------- le regole del corso ---------- */
+const DATI={allego:'i file che allego o il testo che incollo',m365:'posta, calendario e documenti in Microsoft 365 o Google',pc:'una cartella del mio PC',web:'alcuni siti web',nulla:'nessun dato di partenza'};
+function decide(a){
+ const paid=a.piano!=='free', r={perche:[],passi:[],attenzione:[]};
+ // App e pagine
+ if(a.out==='app'){
+  if(a.chi==='riservati'){
+   r.strada='Prototipo con Claude Code; la versione vera con l’IT';
+   r.perche=['Login, permessi e dati riservati fanno di un’app un software aziendale: sicurezza, privacy e manutenzione non si improvvisano.','Un prototipo fatto con Claude Code (claude.ai/code con GitHub, o app desktop) chiarisce in poche ore cosa serve davvero.'];
+   r.passi=['Scrivete in una pagina chi la usa, quali dati, cosa deve fare.','In claude.ai/code collegate GitHub e create una repository privata.','Chiedete un prototipo con soli dati inventati e fatevi dire il piano prima del codice.','Portate prototipo e pagina all’IT: decidono loro dove e come metterla in produzione.'];
+   r.nonbasta='Se i dati restano dentro l’organizzazione e basta un elenco condiviso, valutate prima un artefatto d’ufficio.';
+   r.attenzione.push('Mai dati veri nel prototipo.');
+  } else if(a.chi==='esterni'){
+   r.strada='Claude Code sul web (claude.ai/code) con GitHub, pubblicata su GitHub Pages';
+   r.perche=['Chi è fuori dall’organizzazione apre un link qualsiasi, senza account Claude.','Il codice resta vostro, con la storia di ogni modifica; GitHub Pages è gratis.'];
+   r.passi=['Create un account GitHub gratuito e una repository pubblica con il README.','In claude.ai/code collegate GitHub, scegliete la repository e il modello (Sonnet basta).','Incollate il prompt qui sotto; leggete il piano e rispondete alle domande.','Leggete la pull request e fate il merge.','Settings › Pages › Deploy from a branch › main: dopo un minuto c’è il link.'];
+   r.nonbasta='Se serve conservare dati inseriti dagli utenti o un login, la pagina statica non basta: serve un servizio con server (Vercel, Netlify) o l’IT.';
+   r.attenzione.push('Repository pubblica: il codice si vede, niente dati veri dentro.');
+   if(!paid)r.attenzione.push('Claude Code richiede un piano a pagamento. Con Free: fatevi scrivere la pagina in chat come artefatto e pubblicatela a mano su GitHub Pages.');
+  } else {
+   r.strada=a.chi==='ufficio'?'Un artefatto in chat, condiviso con i colleghi':'Un artefatto in chat';
+   r.perche=['È la strada più veloce: si descrive lo strumento e in pochi minuti c’è una pagina che funziona, senza installare nulla.',a.chi==='ufficio'?'Un artefatto pubblicato può tenere dati condivisi tra colleghi e riconoscere chi lo usa con l’account Claude dell’organizzazione.':'Per uno strumento personale non serve altro: si modifica chiedendo in chat.'];
+   r.passi=['Aprite una chat in claude.ai.','Incollate il prompt qui sotto e guardate il risultato nel pannello a destra.','Chiedete le correzioni una alla volta, provando lo strumento.',a.chi==='ufficio'?'Pubblicatelo e condividetelo con l’organizzazione (Condividi, in alto a destra).':'Pubblicatelo per avere un link da riaprire.'];
+   r.nonbasta='Se deve aprirlo chi è fuori dall’organizzazione, o volete il codice vostro e versionato: Claude Code con GitHub e GitHub Pages.';
+  }
+  return r;
+ }
+ // Azioni su siti
+ if(a.out==='azioni'){
+  r.strada='Claude in Chrome';
+  r.perche=['Serve per i siti che non hanno un connettore: navigare, compilare, raccogliere dati.','Si vede ogni passo e si può fermare.'];
+  r.passi=['Installate l’estensione Claude in Chrome e collegatela al vostro account.','Aprite il sito, poi chiedete a Claude il lavoro con il prompt qui sotto.','Approvate i passi le prime volte; tenete aperta la scheda.'];
+  r.nonbasta=a.rip==='orario'?'Se va fatto a orario fisso, chiedete se il sito ha un export o un connettore: un’attività pianificata su dati puliti è più affidabile.':'Se il sito offre un export (CSV, Excel), scaricatelo e lavorate in chat: è più semplice e più sicuro.';
+  r.attenzione.push('Mai password o pagamenti a Claude; le pagine possono contenere istruzioni nascoste.');
+  if(!paid)r.attenzione.push('Claude in Chrome richiede un piano a pagamento.');
+  return r;
+ }
+ // Agente
+ if(a.var==='si'&&a.rip!=='una'){
+  r.strada=a.dati==='pc'?'Un agente costruito in Claude Code, sul PC':'Un agente costruito in Claude Code';
+  r.perche=['I casi sono tanti e i passi cambiano: serve uno strumento che decida i passi, usi i file e ricordi le correzioni.','Si ripete: le regole stanno in file (CLAUDE.md, una skill, regole.md) che migliorano a ogni correzione.'];
+  r.passi=['Scrivete la scheda: obiettivo, ingresso, strumenti, passi, controlli, uscita.','Aprite Claude Code '+(a.dati==='pc'?'nell’app desktop o in VS Code, su una cartella dedicata con copie dei file':'(app desktop o claude.ai/code)')+'.','Chiedete di creare CLAUDE.md, una skill e un file regole.md, con il prompt qui sotto.','Provate su un caso, correggete, fate salvare la correzione in regole.md.','Solo dopo: tutti i casi, poi l’avvio a orario.'];
+  r.nonbasta='Prima di costruirlo, provate una skill su un caso in chat o in Cowork: se basta, l’agente non serve.';
+  r.attenzione.push('Bozze, non invii: si ferma prima di ciò che non si annulla.');
+  if(!paid)r.attenzione.push('Claude Code richiede un piano a pagamento.');
+  return r;
+ }
+ // A orario fisso
+ if(a.rip==='orario'){
+  if(a.dati==='pc'){
+   r.strada='Un’attività pianificata in Cowork (app desktop), con una skill';
+   r.perche=['I file sono sul PC: le attività pianificate nel cloud non li vedono.','Cowork consegna file finiti nella cartella; la skill tiene il metodo uguale ogni volta.'];
+   r.passi=['Fate il lavoro una volta in Cowork, sulla cartella giusta, finché il risultato va bene.','Chiedete di trasformare il metodo in una skill.','Create l’attività pianificata con il prompt completo qui sotto.','Il PC deve essere acceso all’ora dell’attività.'];
+   r.nonbasta='Se i casi crescono e servono regole che migliorano: un agente in Claude Code sul PC.';
+  } else {
+   r.strada='Un’attività pianificata in claude.ai'+(a.dati==='m365'?', con il connettore':'')+' e una skill';
+   r.perche=['Stesso lavoro, stesso ordine, a orario: è un workflow, non serve un agente.',a.dati==='m365'?'Il connettore legge i dati di oggi con i vostri permessi.':'Gira nel cloud, anche a PC spento.'];
+   r.passi=[a.dati==='m365'?'Collegate il connettore (Impostazioni › Connettori).':'Mettete i dati dove l’attività può leggerli (un connettore o una fonte online).','Fate il lavoro una volta in chat finché il risultato va bene; chiedete di farne una skill.','Create l’attività pianificata (Pianificate) con il prompt completo qui sotto: ogni volta riparte da zero.','Controllate i primi risultati prima di fidarvi.'];
+   if(a.dati==='allego')r.attenzione.push('Un’attività pianificata non può aspettare un allegato: i dati devono stare in un connettore o in una cartella raggiungibile.');
+   r.nonbasta='Se i casi sono tanti e diversi, o i dati sono sul PC: Cowork o un agente in Claude Code.';
+  }
+  if(!paid&&a.dati==='pc')r.attenzione.push('Cowork richiede un piano a pagamento.');
+  return r;
+ }
+ // Si ripete ogni tanto
+ if(a.rip==='spesso'){
+  r.strada=a.dati==='pc'?'Una skill, usata in Cowork sulla cartella':'Un Progetto con una skill';
+  r.perche=['Il lavoro torna sempre uguale: il metodo va scritto una volta, in una skill.',a.dati==='pc'?'I file sono sul PC: Cowork li apre e consegna file finiti.':'Nel Progetto istruzioni e file restano da una chat all’altra.'];
+  r.passi=['Fate il lavoro una volta in chat, correggendo finché va bene.','Chiedete: «trasforma questo metodo in una skill» e salvatela.',a.dati==='pc'?'In Cowork collegate la cartella e chiedete il lavoro: la skill parte da sola.':'Create un Progetto con istruzioni e file di riferimento.','La volta dopo basta una richiesta breve.'];
+  r.nonbasta='Se va fatto a orario fisso: attività pianificata. Se i casi diventano tanti e diversi: un agente.';
+  if(!paid&&a.dati==='pc')r.attenzione.push('Cowork richiede un piano a pagamento: con Free allegate i file in chat.');
+  return r;
+ }
+ // Una volta
+ const m={allego:['Una chat con i file allegati','Il tipo di file decide cosa Claude vede: meglio PDF con testo, Excel puliti.'],
+  m365:['Una chat con il connettore','Il connettore legge posta e documenti di oggi con i vostri permessi, senza scaricare nulla.'],
+  pc:[a.out==='file'?'Cowork (app desktop) sulla cartella':'Una chat con i file allegati',a.out==='file'?'I file sono tanti o vanno salvati al loro posto: Cowork li apre e consegna file finiti.':'Per un lavoro una tantum basta allegare i file che servono.'],
+  web:['Una chat con la Ricerca','Molte fonti, citate e verificabili.'],
+  nulla:['Una chat','Per un lavoro una tantum la chat è la strada più semplice.']};
+ const [s,p]=m[a.dati]||m.nulla;
+ r.strada=s+(a.out==='file'&&a.dati!=='pc'?(', che crea il file da scaricare'):'');
+ r.perche=['Si fa una volta: niente skill né automazioni.',p];
+ if(a.out==='file')r.perche.push('Se il file è già aperto in Excel o PowerPoint, Claude in Excel o in PowerPoint lavora direttamente lì.');
+ r.passi=[a.dati==='m365'?'Collegate il connettore (Impostazioni › Connettori).':a.dati==='web'?'Attivate la Ricerca nella chat.':a.dati==='pc'&&a.out==='file'?'Aprite l’app desktop › Cowork e collegate una cartella con copie dei file.':'Aprite una chat in claude.ai'+(a.dati==='allego'||a.dati==='pc'?' e allegate i file.':'.'),'Incollate il prompt qui sotto.','Rileggete il risultato e chiedete le correzioni.'];
+ r.nonbasta='Se lo rifate spesso: una skill. Se a orario fisso: un’attività pianificata.';
+ if(!paid&&a.dati==='pc'&&a.out==='file')r.attenzione.push('Cowork richiede un piano a pagamento: con Free allegate i file in chat.');
+ return r;
+}
+function prompt(a){
+ const out={testo:'un testo chiaro',file:'un file Office ben fatto',app:'una pagina semplice, in italiano, sfondo chiaro',azioni:'un riepilogo di cosa hai fatto sul sito'}[a.out];
+ const L=['Obiettivo: '+a.desc,'Contesto: parti da '+DATI[a.dati]+'.','Vincoli: usa solo le fonti indicate; se manca un dato, segnalalo invece di inventarlo.'];
+ if(a.out==='app')L.push('Prima di scrivere il codice dimmi il piano in cinque righe e aspetta il mio ok. Usa solo dati inventati.');
+ else L.push('Punti di arresto: prima di inviare, cancellare, pubblicare o sovrascrivere qualcosa chiedimi conferma.');
+ L.push('Consegna: '+out+'. Prima di consegnare controlla il risultato e dimmi cosa non hai potuto verificare.');
+ return L.join('\n');
+}
+function answer(){
+ const r=decide(A), b=add(el('div','ai'));
+ let h='<h3>La strada consigliata</h3><p class="road">'+esc(r.strada)+'</p>';
+ h+='<h3>Perché questa</h3><ul>'+r.perche.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ h+='<h3>Come si fa</h3><ol>'+r.passi.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+ h+='<h3>Il prompt da cui partire</h3><pre id="pr">'+esc(prompt(A))+'</pre>';
+ h+='<h3>Se non basta</h3><p>'+esc(r.nonbasta)+'</p>';
+ if(A.piano==='team'&&(A.rip!=='una'))h+='<p class="mute">Su Team ed Enterprise: se il lavoro ha più parti indipendenti, un progetto con coordinatore (beta) le divide in thread paralleli.</p>';
+ if(A.piano==='nonso')r.attenzione.push('Controllate il piano in Impostazioni › Piano: Cowork, Claude Code e Claude in Chrome richiedono un piano a pagamento.');
+ if(r.attenzione.length)h+='<h3>Attenzione</h3>'+r.attenzione.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
+ b.innerHTML=h;
+ const row=el('div','row');
+ const cp=el('button','btn','Copia il prompt');cp.type='button';cp.onclick=()=>copy(prompt(A),cp,'Prompt copiato');
+ const ask=el('button','btn main','Chiedi a Claude un parere più preciso');ask.type='button';ask.onclick=()=>askClaude(ask);
+ const again=el('button','btn','Un altro lavoro');again.type='button';again.onclick=start;
+ row.append(cp,ask,again);b.appendChild(row);
+ b.appendChild(el('p','mute','«Chiedi a Claude» copia le regole del corso e le vostre risposte, poi apre claude.ai con il vostro account: incollate (Ctrl+V) e inviate.'));
+}
+function askClaude(btn){
+ const t=REGOLE+'\n\n---\nUsa le regole qui sopra per consigliarmi. Il mio lavoro: '+A.desc+'\nRisposte: si ripete: '+A.rip_l+'; dati: '+A.dati_l+'; risultato: '+A.out_l+(A.chi_l?'; chi la usa: '+A.chi_l:'')+(A.var_l?'; casi: '+A.var_l:'')+'; piano: '+A.piano_l+'.';
+ copy(t,btn,'Copiato: incollate in claude.ai');window.open('https://claude.ai/new','_blank','noopener');
+}
+function copy(t,btn,msg){
+ const done=()=>{const o=btn.textContent;btn.textContent=msg;setTimeout(()=>btn.textContent=o,2500)};
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>fallback(t,done));else fallback(t,done);
+}
+function fallback(t,done){const ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+document.getElementById('nuova').onclick=start;
+document.getElementById('copia').onclick=e=>copy(REGOLE,e.target,'Regole copiate');
+start();
+})();
+</script>
+</body>
+</html>
