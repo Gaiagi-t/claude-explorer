@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quale strada con Claude?</title>
-<meta name="description" content="Descrivete un lavoro: il consulente del corso Mastering Claude (Fondazione IFAB) indica la strada più semplice per farlo con Claude, i passi e un prompt da cui partire.">
+<title>Claude Explorer</title>
+<meta name="description" content="Claude Explorer: descrivete un lavoro e scoprite la strada più semplice per farlo con Claude, i passi e un prompt da cui partire. Dal corso Mastering Claude (Fondazione IFAB).">
 <style>
 :root{--bg:#f4f5f6;--card:#fff;--ink:#111214;--mute:#5d6168;--line:#dfe1e4;--acc:#ff4f00;--accsoft:#fff1ea}
 *{box-sizing:border-box;min-width:0}
@@ -16,6 +16,11 @@ header .wrap{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wr
 .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none}
 h1{font-size:19px;font-weight:600;margin:0;line-height:1.2}
 header p{margin:0;color:var(--mute);font-size:14px;flex-basis:100%}
+.guida{margin-left:auto;font:14px system-ui,"Segoe UI",sans-serif;text-decoration:none;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.guida:hover,.guida:focus-visible{background:var(--accsoft);outline:none}
+.altro{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.altro input{flex:1 1 260px;font:15px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.altro input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
 main{flex:1;overflow-y:auto}
 #log{padding-block:24px 24px;display:flex;flex-direction:column;gap:16px}
 .me{align-self:flex-end;background:var(--ink);color:#fff;padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:85%;white-space:pre-wrap}
@@ -42,7 +47,7 @@ footer button{font:13px system-ui,sans-serif;background:none;border:0;color:var(
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="dot" aria-hidden="true"></span><h1>Quale strada con Claude?</h1><p>Descrivete un lavoro e rispondete a qualche domanda: il consulente del corso Mastering Claude indica la strada più semplice, i passi e un prompt da cui partire.</p></div></header>
+<header><div class="wrap"><span class="dot" aria-hidden="true"></span><h1>Claude Explorer</h1><a class="guida" href="guida.html" target="_blank" rel="noopener">📘 Guida al percorso</a><p>Descrivete un lavoro e rispondete a qualche domanda, scegliendo un’opzione o con parole vostre: Claude Explorer indica la strada più semplice, i passi e un prompt da cui partire.</p></div></header>
 <main id="scroller"><div class="wrap"><div id="log" aria-live="polite"></div></div></main>
 <footer><div class="wrap"><span>Regole del corso Mastering Claude, Fondazione IFAB · funzioni e piani verificati a dicembre 2026, cambiano spesso.</span><span><button type="button" id="nuova">Ricomincia</button> · <button type="button" id="copia">Copia le regole</button></span></div></footer>
 
@@ -61,15 +66,16 @@ const ESEMPI=[
 ];
 
 const Q=[
- {k:'rip',t:'Quanto spesso si rifà questo lavoro?',o:[['una','Una volta'],['spesso','Ogni tanto, sempre allo stesso modo'],['orario','A orario fisso (ogni giorno, settimana, mese)']]},
- {k:'dati',t:'Dove stanno i dati o i file di partenza?',o:[['allego','Li allego o li incollo io'],['m365','Posta, calendario, SharePoint, OneDrive o Google'],['pc','In cartelle del mio PC'],['web','Su siti web'],['nulla','Nessuno: parto da zero']]},
- {k:'out',t:'Cosa deve uscire alla fine?',o:[['testo','Un testo da leggere o inviare'],['file','Un file Office salvato (Word, Excel, slide)'],['app','Una pagina o una piccola app'],['azioni','Azioni su siti: compilare, raccogliere dati']]},
- {k:'chi',t:'Chi userà la pagina o l’app?',when:a=>a.out==='app',o:[['io','Solo io'],['ufficio','Io e i colleghi della mia organizzazione'],['esterni','Persone esterne, con un link'],['riservati','Più persone con login o dati riservati']]},
- {k:'var',t:'I casi sono tanti e ognuno va trattato in modo diverso?',when:a=>a.out!=='app'&&a.dati!=='nulla',o:[['no','No: pochi casi, stessi passi'],['si','Sì: decine di documenti o richieste, passi che cambiano']]},
- {k:'piano',t:'Che piano Claude avete?',o:[['free','Free'],['pro','Pro o Max'],['team','Team o Enterprise'],['nonso','Non lo so']]}
+ {k:'rip',ph:'es. due volte l’anno, quando arriva un bando…',t:'Quanto spesso si rifà questo lavoro?',o:[['una','Una volta'],['spesso','Ogni tanto, sempre allo stesso modo'],['orario','A orario fisso (ogni giorno, settimana, mese)']]},
+ {k:'dati',ph:'es. da un gestionale, da un portale fornitori, da un sistema che non conosco…',t:'Dove stanno i dati o i file di partenza?',o:[['allego','Li allego o li incollo io'],['m365','Posta, calendario, SharePoint, OneDrive o Google'],['pc','In cartelle del mio PC'],['web','Su siti web'],['nulla','Nessuno: parto da zero']]},
+ {k:'out',ph:'es. una mail ai clienti e un aggiornamento del gestionale…',t:'Cosa deve uscire alla fine?',o:[['testo','Un testo da leggere o inviare'],['file','Un file Office salvato (Word, Excel, slide)'],['app','Una pagina o una piccola app'],['azioni','Azioni su siti: compilare, raccogliere dati']]},
+ {k:'chi',ph:'es. i fornitori, con un accesso ciascuno…',t:'Chi userà la pagina o l’app?',when:a=>a.out==='app',o:[['io','Solo io'],['ufficio','Io e i colleghi della mia organizzazione'],['esterni','Persone esterne, con un link'],['riservati','Più persone con login o dati riservati']]},
+ {k:'var',ph:'es. una ventina al mese, quasi tutti uguali…',t:'I casi sono tanti e ognuno va trattato in modo diverso?',when:a=>a.out!=='app'&&a.dati!=='nulla',o:[['no','No: pochi casi, stessi passi'],['si','Sì: decine di documenti o richieste, passi che cambiano']]},
+ {k:'piano',ph:'es. Team, ma senza Claude Code attivo…',t:'Che piano Claude avete?',o:[['free','Free'],['pro','Pro o Max'],['team','Team o Enterprise'],['nonso','Non lo so']]}
 ];
 
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function add(node){log.appendChild(node);requestAnimationFrame(()=>scroller.scrollTop=scroller.scrollHeight);return node}
 function me(t){add(el('div','me')).textContent=t}
@@ -90,13 +96,36 @@ function next(){
  if(!q){answer();return}
  const b=add(el('div','ai'));b.appendChild(el('p',null,'<b>'+esc(q.t)+'</b>'));
  const c=el('div','chips');
- q.o.forEach(([v,l])=>{const x=el('button');x.type='button';x.textContent=l;x.onclick=()=>{A[q.k]=v;A[q.k+'_l']=l;c.querySelectorAll('button').forEach(y=>y.disabled=true);me(l);next()};c.appendChild(x)});
- b.appendChild(c);c.firstChild.focus();
+ const lock=()=>b.querySelectorAll('button,input').forEach(y=>y.disabled=true);
+ q.o.forEach(([v,l])=>{const x=el('button');x.type='button';x.textContent=l;x.onclick=()=>{A[q.k]=v;A[q.k+'_l']=l;lock();me(l);next()};c.appendChild(x)});
+ b.appendChild(c);
+ b.appendChild(el('p','mute','Oppure rispondete con parole vostre:'));
+ const alt=el('div','altro');const inp=el('input');inp.type='text';inp.placeholder=q.ph||'scrivetelo con parole vostre';inp.setAttribute('aria-label','Risposta con parole vostre: '+q.t);
+ const ok=el('button','btn','Invia');ok.type='button';
+ const send=()=>{const v=inp.value.trim();if(!v){inp.focus();return}A[q.k]='altro';A[q.k+'_l']=v;A.aperte=(A.aperte||0)+1;lock();me(v);next()};
+ ok.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};
+ alt.append(inp,ok);b.appendChild(alt);c.firstChild.focus();
 }
 
 /* ---------- le regole del corso ---------- */
 const DATI={allego:'i file che allego o il testo che incollo',m365:'posta, calendario e documenti in Microsoft 365 o Google',pc:'una cartella del mio PC',web:'alcuni siti web',nulla:'nessun dato di partenza'};
-function decide(a){
+function route(a){
+ const r=Object.assign({},a);
+ if(r.rip==='altro')r.rip='spesso';
+ if(r.dati==='altro')r.dati='allego';
+ if(r.out==='altro')r.out='testo';
+ if(r.chi==='altro')r.chi='ufficio';
+ if(r.var==='altro')r.var='no';
+ if(r.piano==='altro')r.piano='nonso';
+ return r;
+}
+function decide(a0){
+ const r=decide0(route(a0));
+ if(a0.dati==='altro'){r.attenzione=r.attenzione.filter(x=>!x.startsWith('Un’attività pianificata non può aspettare'));}
+ if(a0.dati==='altro')r.attenzione.unshift('I dati vengono da un altro sistema («'+a0.dati_l+'»): verificate se esiste un connettore (Impostazioni › Connettori) o un export in CSV o Excel. Se non c’è, chiedete all’IT come estrarli.');
+ return r;
+}
+function decide0(a){
  const paid=a.piano!=='free', r={perche:[],passi:[],attenzione:[]};
  // App e pagine
  if(a.out==='app'){
@@ -183,34 +212,52 @@ function decide(a){
  return r;
 }
 function prompt(a){
- const out={testo:'un testo chiaro',file:'un file Office ben fatto',app:'una pagina semplice, in italiano, sfondo chiaro',azioni:'un riepilogo di cosa hai fatto sul sito'}[a.out];
- const L=['Obiettivo: '+a.desc,'Contesto: parti da '+DATI[a.dati]+'.','Vincoli: usa solo le fonti indicate; se manca un dato, segnalalo invece di inventarlo.'];
+ const out=a.out==='altro'?lc(a.out_l):{testo:'un testo chiaro',file:'un file Office ben fatto',app:'una pagina semplice, in italiano, sfondo chiaro',azioni:'un riepilogo di cosa hai fatto sul sito'}[a.out];
+ const L=['Obiettivo: '+a.desc,'Contesto: parti da '+(a.dati==='altro'?lc(a.dati_l):DATI[a.dati])+'.','Vincoli: usa solo le fonti indicate; se manca un dato, segnalalo invece di inventarlo.'];
  if(a.out==='app')L.push('Prima di scrivere il codice dimmi il piano in cinque righe e aspetta il mio ok. Usa solo dati inventati.');
  else L.push('Punti di arresto: prima di inviare, cancellare, pubblicare o sovrascrivere qualcosa chiedimi conferma.');
  L.push('Consegna: '+out+'. Prima di consegnare controlla il risultato e dimmi cosa non hai potuto verificare.');
  return L.join('\n');
 }
 function answer(){
- const r=decide(A), b=add(el('div','ai'));
- let h='<h3>La strada consigliata</h3><p class="road">'+esc(r.strada)+'</p>';
+ const r=decide(A), b=add(el('div','ai')), RA=route(A);
+ let h='';
+ if(A.aperte)h+='<p class="mute">Alcune risposte sono con parole vostre: la strada qui sotto è indicativa. Per un consiglio su misura usate «Chiedi più approfonditamente a Claude».</p>';
+ h+='<h3>La strada consigliata</h3><p class="road">'+esc(r.strada)+'</p>';
  h+='<h3>Perché questa</h3><ul>'+r.perche.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  h+='<h3>Come si fa</h3><ol>'+r.passi.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
  h+='<h3>Il prompt da cui partire</h3><pre id="pr">'+esc(prompt(A))+'</pre>';
  h+='<h3>Se non basta</h3><p>'+esc(r.nonbasta)+'</p>';
- if(A.piano==='team'&&(A.rip!=='una'))h+='<p class="mute">Su Team ed Enterprise: se il lavoro ha più parti indipendenti, un progetto con coordinatore (beta) le divide in thread paralleli.</p>';
- if(A.piano==='nonso')r.attenzione.push('Controllate il piano in Impostazioni › Piano: Cowork, Claude Code e Claude in Chrome richiedono un piano a pagamento.');
+ if(RA.piano==='team'&&(RA.rip!=='una'))h+='<p class="mute">Su Team ed Enterprise: se il lavoro ha più parti indipendenti, un progetto con coordinatore (beta) le divide in thread paralleli.</p>';
+ if(RA.piano==='nonso')r.attenzione.push('Controllate il piano in Impostazioni › Piano: Cowork, Claude Code e Claude in Chrome richiedono un piano a pagamento.');
  if(r.attenzione.length)h+='<h3>Attenzione</h3>'+r.attenzione.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
  b.innerHTML=h;
  const row=el('div','row');
  const cp=el('button','btn','Copia il prompt');cp.type='button';cp.onclick=()=>copy(prompt(A),cp,'Prompt copiato');
- const ask=el('button','btn main','Chiedi a Claude un parere più preciso');ask.type='button';ask.onclick=()=>askClaude(ask);
+ const ask=el('button','btn main','Chiedi più approfonditamente a Claude');ask.type='button';ask.onclick=()=>askClaude(ask,r);
  const again=el('button','btn','Un altro lavoro');again.type='button';again.onclick=start;
  row.append(cp,ask,again);b.appendChild(row);
- b.appendChild(el('p','mute','«Chiedi a Claude» copia le regole del corso e le vostre risposte, poi apre claude.ai con il vostro account: incollate (Ctrl+V) e inviate.'));
+ b.appendChild(el('p','mute','«Chiedi più approfonditamente a Claude» apre claude.ai con il vostro account e con la richiesta già scritta: il riassunto di tutto quello che avete indicato e la domanda su cosa suggerisce. claude.ai mostra un avviso di cautela perché il testo arriva da un link: è normale. Rileggetelo e inviate. Il testo viene anche copiato: se non compare, incollatelo (Ctrl+V).'));
 }
-function askClaude(btn){
- const t=REGOLE+'\n\n---\nUsa le regole qui sopra per consigliarmi. Il mio lavoro: '+A.desc+'\nRisposte: si ripete: '+A.rip_l+'; dati: '+A.dati_l+'; risultato: '+A.out_l+(A.chi_l?'; chi la usa: '+A.chi_l:'')+(A.var_l?'; casi: '+A.var_l:'')+'; piano: '+A.piano_l+'.';
- copy(t,btn,'Copiato: incollate in claude.ai');window.open('https://claude.ai/new','_blank','noopener');
+function riepilogo(r){
+ const Lq=Q.filter(q=>A[q.k+'_l']).map(q=>'- '+q.t+' '+A[q.k+'_l']+(A[q.k]==='altro'?' (con parole mie)':''));
+ return ['Sto usando Claude Explorer, lo strumento del corso «Mastering Claude» (Fondazione IFAB), per capire con quale strumento di Claude fare un lavoro. Ti riassumo tutto quello che so.',
+  '',
+  'Il lavoro: '+A.desc,
+  '',
+  'Le mie risposte:',
+  ...Lq,
+  '',
+  'Claude Explorer, con regole fisse, mi ha indicato: '+r.strada+'.',
+  '',
+  'Le strade viste nel corso, dalla più semplice: una chat (anche con file, Ricerca o connettori); un Progetto; un artefatto; una skill; un’attività pianificata; Cowork nell’app desktop; Claude in Chrome; Claude Code (sul web con GitHub o sul PC); un progetto con coordinatore (beta, Team ed Enterprise). Quando servono login aziendali, dati riservati o collegamenti ai gestionali, la versione vera si fa con l’IT.',
+  '',
+  'Cosa mi suggerisci? Dimmi la strada più semplice che funziona davvero nel mio caso e perché, se quella indicata va bene o no, i passi da fare e il primo prompt da usare. Se ti mancano informazioni (per esempio sui sistemi da cui vengono i dati), fammi prima le domande.'].join('\n');
+}
+function askClaude(btn,r){
+ const t=riepilogo(r);
+ copy(t,btn,'Apro claude.ai…');
+ window.open('https://claude.ai/new?q='+encodeURIComponent(t),'_blank','noopener');
 }
 function copy(t,btn,msg){
  const done=()=>{const o=btn.textContent;btn.textContent=msg;setTimeout(()=>btn.textContent=o,2500)};
