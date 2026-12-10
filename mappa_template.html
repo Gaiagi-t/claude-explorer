@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esplora l'interfaccia · Claude Explorer</title>
+<title>Mappa di Claude · Claude Explorer</title>
 <meta name="description" content="Uno schema interattivo di Claude: passate il cursore su ogni parte per capire cos'è, quando usarla, casi d'uso e prompt. Dal corso Mastering Claude (Fondazione IFAB).">
 <style>
 :root{--bg:#f4f5f6;--card:#fff;--ink:#111214;--mute:#5d6168;--line:#dfe1e4;--acc:#ff4f00;--accsoft:#fff1ea;--paper:#faf9f6;--side:#f0efe9;--hot:#2563eb;--hotsoft:#e8efff}
@@ -137,6 +137,33 @@ aside .inv li button{all:unset;color:var(--hot);cursor:pointer;text-decoration:u
 .caso{margin:6px 0}.caso b{display:block}
 aside .gl a{color:var(--hot)}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-left:4px}
+/* mappa concettuale */
+body.m-mappa .tabs,body.m-mappa .lay,body.m-mappa #prog{display:none!important}
+body.m-esplora #concetti{display:none}
+#torna{display:none}body.m-esplora #torna{display:inline-flex}body.m-esplora #vaiEsplora2{display:none}
+.cm{max-width:1320px;margin:0 auto;padding:22px 16px 8px;position:relative}
+.cm .intro{text-align:center;color:var(--mute);margin:0 auto 18px;max-width:720px}
+#linee{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#linee path{fill:none;stroke:#c9cdd3;stroke-width:2}
+.root{display:flex;justify-content:center;margin-bottom:46px;position:relative;z-index:1}
+.root div{background:var(--ink);color:#fff;border-radius:16px;padding:14px 28px;text-align:center}
+.root b{display:block;font-size:24px}.root small{color:#cfd2d6;font-size:14px}
+.rami{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px;position:relative;z-index:1}
+.ramo{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px 14px 12px}
+.ramo h2{margin:0;font-size:19px}
+.ramo .dom{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.foglie{display:flex;flex-wrap:wrap;gap:6px}
+.fo{all:unset;cursor:pointer;font-size:14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px}
+.fo:hover,.fo:focus-visible{border-color:var(--c);background:#fff;box-shadow:0 0 0 2px var(--c) inset}
+.fo.vista{background:#eefbf1;border-color:#bfe6c9}
+.ramo .reg{font-size:13px;color:var(--mute);margin:10px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.cta{display:flex;flex-direction:column;align-items:center;gap:8px;margin:28px 0 10px}
+.cta button{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:13px 26px;font-size:17px;font-weight:600;cursor:pointer;min-height:48px}
+.cta button:hover{filter:brightness(.93)}
+.cta small{color:var(--mute)}
+.regola{max-width:720px;margin:6px auto 0;text-align:center;font-size:15px;background:var(--accsoft);border-radius:12px;padding:10px 14px}
+@media (max-width:1000px){.rami{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.rami{grid-template-columns:1fr}#linee{display:none}.root{margin-bottom:18px}}
 footer{max-width:1320px;margin:0 auto;padding:8px 16px 24px;color:var(--mute);font-size:13px}
 .hide{display:none!important}
 @media (max-width:1060px){.lay{grid-template-columns:1fr}aside{position:static;max-height:none}}
@@ -145,8 +172,8 @@ footer{max-width:1320px;margin:0 auto;padding:8px 16px 24px;color:var(--mute);fo
 </head>
 <body>
 <header>
- <div class="in"><span class="dot" aria-hidden="true"></span><h1>Esplora l'interfaccia di Claude</h1><span id="prog"></span>
-  <div class="links"><a href="./">Claude Explorer</a><a href="guida.html">📘 Guida al percorso</a></div></div>
+ <div class="in"><span class="dot" aria-hidden="true"></span><h1>Mappa di Claude</h1><span id="prog"></span>
+  <div class="links"><a href="#" id="torna">← Torna alla mappa</a><a href="#esplora" id="vaiEsplora2">Esplora interfaccia, casi d'uso e prompt →</a><a href="./">Claude Explorer</a></div></div>
  <div class="tabs" role="tablist">
   <button class="tab" role="tab" data-v="finestra" aria-selected="true">La finestra</button>
   <button class="tab" role="tab" data-v="impostazioni" aria-selected="false">Impostazioni</button>
@@ -158,6 +185,14 @@ footer{max-width:1320px;margin:0 auto;padding:8px 16px 24px;color:var(--mute);fo
  </div>
 </header>
 
+<div id="concetti" class="cm">
+ <svg id="linee" aria-hidden="true"></svg>
+ <p class="intro">Tutto quello che abbiamo visto nel corso, in una pagina. Passate il cursore su una voce per sapere cos'è; cliccate per la scheda completa, con casi d'uso e prompt.</p>
+ <div class="root" id="radice"><div><b>Claude</b><small>un modello, tanti posti dove usarlo</small></div></div>
+ <div class="rami" id="rami"></div>
+ <p class="regola"><b>Regola del corso:</b> si parte dalla chat; si sale a progetti, estensioni o Claude Code solo quando serve.</p>
+ <div class="cta"><button id="vaiEsplora">Esplora l'interfaccia, i casi d'uso e i prompt →</button><small>La finestra di Claude riprodotta, le impostazioni e «quando usare cosa»</small></div>
+</div>
 <div class="lay">
 <main>
 
@@ -328,8 +363,7 @@ function apri(id,scroll){
  if(s.casi&&s.casi.length)h+='<h4>Casi d’uso</h4>'+s.casi.map(c=>'<div class="caso"><b>'+esc(c.titolo)+'</b>'+esc(c.testo)+'</div>').join('');
  if(s.prompt&&s.prompt.length)h+='<h4>Prompt da provare</h4>'+s.prompt.map((p,i)=>'<div class="pr"><div class="pt">'+esc(p.titolo)+'</div><pre>'+esc(p.testo)+'</pre><div class="pb"><button data-pc="'+i+'">Copia</button><button data-pt="'+i+'">Prova in Claude</button></div></div>').join('');
  if(s.attenzione&&s.attenzione.length)h+='<h4>Attenzione</h4>'+s.attenzione.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
- if(s.guida&&s.guida.length)h+='<h4>Nella guida</h4><p class="gl">'+s.guida.map(a=>'<a href="guida.html#'+esc(a)+'" target="_blank" rel="noopener">'+esc(D.ancore[a]||a)+'</a>').join(' · ')+'</p>';
- const P=$('#pan');P.innerHTML=h;P.scrollTop=0;
+  const P=$('#pan');P.innerHTML=h;P.scrollTop=0;
  P.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open,true));
  P.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>copia(s.prompt[+b.dataset.pc].testo,b));
  P.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>prova(s.prompt[+b.dataset.pt].testo));
@@ -353,8 +387,27 @@ $('#trova').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCa
  const hit=D.schede.find(s=>(s.nome+' '+s.breve).toLowerCase().includes(q))||D.schede.find(s=>JSON.stringify(s).toLowerCase().includes(q));
  if(hit)apri(hit.id)});
 $('#trova').addEventListener('keydown',e=>{if(e.key==='Enter'){vista('indice')}});
-bind(document);prog();
-const h0=location.hash.slice(1);if(S[h0])apri(h0);
+/* ---------- mappa concettuale ---------- */
+$('#rami').innerHTML=D.rami.map(r=>'<div class="ramo" style="--c:'+r.colore+'"><h2>'+esc(r.titolo)+'</h2><div class="dom">'+esc(r.domanda)+'</div><div class="foglie">'+r.voci.map(v=>'<button class="fo" data-fo="'+v.id+'">'+esc(v.etichetta||S[v.id].nome)+'</button>').join('')+'</div>'+(r.regola?'<p class="reg">'+esc(r.regola)+'</p>':'')+'</div>').join('');
+$$('.fo').forEach(b=>{const x=S[b.dataset.fo];
+ b.addEventListener('mouseenter',e=>{tip.innerHTML='<b>'+esc(x.nome)+'</b>'+esc(x.breve);tip.style.display='block';pos(e)});
+ b.addEventListener('mousemove',pos);b.addEventListener('mouseleave',()=>tip.style.display='none');
+ b.addEventListener('click',()=>vai(b.dataset.fo))});
+function linee(){const svg=$('#linee'),c=$('#concetti').getBoundingClientRect(),r=$('#radice div').getBoundingClientRect();
+ const x0=r.left+r.width/2-c.left,y0=r.bottom-c.top;
+ svg.innerHTML=$$('.ramo').map(m=>{const b=m.getBoundingClientRect(),x=b.left+b.width/2-c.left,y=b.top-c.top;if(y-y0>200)return '';
+  const my=(y0+y)/2;return '<path d="M'+x0+' '+y0+' C'+x0+' '+my+' '+x+' '+my+' '+x+' '+y+'"/>'}).join('')}
+function segnaFoglie(){$$('.fo').forEach(b=>b.classList.toggle('vista',viste.has(b.dataset.fo)))}
+function dove(id){if(document.querySelector('section[data-view=finestra] [data-id="'+id+'"]'))return['finestra'];
+ const i=SET.findIndex(g=>g.voci.some(v=>v.id===id));if(i>=0)return['impostazioni',i];return['oltre']}
+function modo(m){document.body.className=document.body.className.replace(/\bm-\w+/g,'').trim()+' m-'+m;tip.style.display='none';scrollTo(0,0);if(m==='mappa'){segnaFoglie();requestAnimationFrame(linee)}}
+function vai(id,nopush){if(!nopush)history.pushState(null,'',id?'#'+id:'#esplora');modo('esplora');if(id){const d=dove(id);vista(d[0]);if(d[0]==='impostazioni')setView(d[1]);$('#artp').classList.toggle('open',id==='artefatto');$('#menuPiu').classList.toggle('open',!!document.querySelector('#menuPiu [data-id="'+id+'"]'));apri(id)}else vista('finestra')}
+$('#vaiEsplora').onclick=()=>vai();$('#vaiEsplora2').onclick=e=>{e.preventDefault();vai()};
+$('#torna').onclick=e=>{e.preventDefault();history.pushState(null,'',location.pathname);modo('mappa')};
+addEventListener('resize',()=>{if(document.body.classList.contains('m-mappa'))linee()});
+function daHash(){const h=location.hash.slice(1);if(S[h])vai(h,true);else if(h==='esplora'){modo('esplora');vista('finestra')}else modo('mappa')}
+addEventListener('popstate',daHash);
+bind(document);prog();daHash();
 })();
 </script>
 </body>
