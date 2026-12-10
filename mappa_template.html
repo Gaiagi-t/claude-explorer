@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esplora l'interfaccia · Claude Explorer</title>
+<meta name="description" content="Uno schema interattivo di Claude: passate il cursore su ogni parte per capire cos'è, quando usarla, casi d'uso e prompt. Dal corso Mastering Claude (Fondazione IFAB).">
+<style>
+:root{--bg:#f4f5f6;--card:#fff;--ink:#111214;--mute:#5d6168;--line:#dfe1e4;--acc:#ff4f00;--accsoft:#fff1ea;--paper:#faf9f6;--side:#f0efe9;--hot:#2563eb;--hotsoft:#e8efff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+header .in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);flex:none}
+h1{font-size:19px;font-weight:600;margin:0}
+.links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:14px;text-decoration:none;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:6px 13px}
+.links a:hover{background:var(--accsoft)}
+.tabs{max-width:1320px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:15px;min-height:40px}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#trova{margin-left:auto;flex:0 1 260px;font:15px system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:40px}
+#prog{font-size:13px;color:var(--mute)}
+.lay{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+/* elementi interattivi */
+.h{all:unset;box-sizing:border-box;cursor:pointer;border-radius:8px;position:relative;outline:2px dashed transparent;outline-offset:1px;transition:outline-color .15s,background .15s}
+.mostra .h{outline-color:#9db7f5}
+.h:hover,.h:focus-visible{outline:2px solid var(--hot);background:var(--hotsoft)}
+.h.sel{outline:2px solid var(--acc);background:var(--accsoft)}
+.h.vista::after{content:"";position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#16a34a;border:2px solid #fff}
+#tip{position:fixed;z-index:50;max-width:300px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;padding:8px 11px;border-radius:8px;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip b{display:block;font-size:13px;color:#ffb38a;margin-bottom:2px}
+/* finestra */
+.win{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#eceef1;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#d0d3d8;display:inline-block}
+.bar .url{margin-left:10px;background:#fff;border-radius:6px;padding:2px 10px;flex:1;max-width:340px}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:560px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.side .brand{font-weight:600;padding:6px 8px 10px}
+.side .h{display:flex;align-items:center;gap:8px;padding:6px 8px}
+.side .lab{font-size:12px;color:var(--mute);padding:10px 8px 2px}
+.side .rec{color:#3b3f45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.side .acc{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
+.ico{width:18px;text-align:center;flex:none;opacity:.75}
+.main{display:flex;flex-direction:column;background:var(--paper);position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.top .tit{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.conv{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ume{align-self:flex-end;background:#e9e7df;border-radius:14px;padding:9px 13px;max-width:78%;font-size:14px}
+.ai{font-size:14px;max-width:92%}
+.ai p{margin:.2em 0}
+.acts{display:flex;gap:4px;margin-top:6px}
+.acts .h{padding:3px 7px;font-size:13px;color:var(--mute);border:1px solid var(--line);background:#fff}
+.vis{display:flex;align-items:flex-end;gap:5px;height:64px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:220px;margin-top:6px}
+.vis span{flex:1;background:#d97757;border-radius:3px 3px 0 0;opacity:.8}
+.card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;margin-top:8px;width:290px}
+.card .thumb{width:34px;height:40px;border-radius:4px;background:repeating-linear-gradient(#eee 0 3px,#fff 3px 7px);border:1px solid var(--line);flex:none}
+.card small{color:var(--mute);display:block}
+.comp{margin:0 18px 16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.comp .h.txt{display:block;color:var(--mute);font-size:14px;padding:6px 4px 14px}
+.comp .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.comp .sp{flex:1}
+.send{width:30px;height:30px;border-radius:8px;background:#d97757;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.menu{position:absolute;left:18px;bottom:112px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;width:250px;display:none;flex-direction:column;gap:2px;z-index:5;font-size:14px}
+.menu.open{display:flex}
+.menu .h{display:flex;gap:8px;align-items:center;padding:7px 9px}
+.menu .sep{height:1px;background:var(--line);margin:4px 0}
+.artp{position:absolute;top:44px;right:0;bottom:0;width:46%;background:#fff;border-left:1px solid var(--line);display:none;flex-direction:column;z-index:4}
+.artp.open{display:flex}
+.artp .ah{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.artp .ah .x{margin-left:auto}
+.artp .kinds{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.artp .doc{margin:0 12px;flex:1;border:1px solid var(--line);border-radius:8px;background:repeating-linear-gradient(#fff 0 14px,#f1f1f1 14px 16px)}
+/* impostazioni */
+.set{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:520px}
+.set nav{background:var(--side);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.set nav .h{padding:7px 10px}
+.set nav .lab{font-size:12px;color:var(--mute);padding:10px 10px 2px}
+.set .pane{padding:18px 22px;background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.set .pane h3{margin:0 0 4px;font-size:17px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14px}
+.opt small{display:block;color:var(--mute)}
+.tg{width:34px;height:20px;border-radius:999px;background:#d97757;position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.off{background:#c9ccd1}.tg.off::after{right:auto;left:2px}
+/* oltre la chat */
+.oltre{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.box h3{margin:0;font-size:14px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.box .h{display:block;padding:8px 10px;border:1px solid var(--line);background:#fff}
+.box .h b{display:block;font-size:15px}
+.box .h small{color:var(--mute);font-size:13px}
+.mini{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px}
+.mini .mb{background:#eceef1;padding:4px 8px;color:var(--mute);display:flex;gap:6px}
+.mini .mc{display:grid;grid-template-columns:1fr 90px;min-height:70px}
+.mini .mc div:first-child{background:repeating-linear-gradient(90deg,#fff 0 30px,#f3f3f3 30px 31px),#fff}
+.mini .mc div:last-child{background:#fbeee8;border-left:1px solid var(--line);padding:4px;color:#9a4a2a}
+/* scenari */
+.scen{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.sc q{font-weight:600;quotes:"«" "»"}
+.sc .go{align-self:flex-start;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.sc .go:hover{background:var(--accsoft)}
+.sc small{color:var(--mute)}
+.sc .alt{font-size:14px;color:var(--mute)}
+.sc .alt button{all:unset;color:var(--hot);cursor:pointer;text-decoration:underline}
+/* indice */
+.idx{columns:3 220px;font-size:14px}
+.idx button{all:unset;cursor:pointer;display:block;padding:3px 0;color:var(--ink)}
+.idx button:hover{color:var(--acc)}
+.idx .ok{color:#16a34a}
+/* pannello */
+aside{position:sticky;top:122px;max-height:calc(100vh - 200px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+aside .vuoto{color:var(--mute)}
+aside h2{margin:0;font-size:21px;line-height:1.25}
+aside .dove{font-size:13px;color:var(--mute);margin:2px 0 6px}
+aside .badges{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+aside .bd{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+aside .bd.pl{background:#eefbf1;border-color:#bfe6c9}
+aside h4{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+aside p{margin:.3em 0}
+aside ul,aside ol{margin:.2em 0;padding-left:1.25em}aside li{margin:.2em 0}
+aside .inv li button{all:unset;color:var(--hot);cursor:pointer;text-decoration:underline}
+.pr{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.pr .pt{font-size:13px;font-weight:600;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pr pre{margin:0;padding:8px 10px;white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace}
+.pr .pb{display:flex;gap:6px;padding:0 10px 8px}
+.pr .pb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+.pr .pb button:hover{border-color:var(--acc);background:var(--accsoft)}
+.warn{background:var(--accsoft);border-left:3px solid var(--acc);padding:6px 10px;border-radius:6px;margin:5px 0;font-size:14px}
+.caso{margin:6px 0}.caso b{display:block}
+aside .gl a{color:var(--hot)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-left:4px}
+footer{max-width:1320px;margin:0 auto;padding:8px 16px 24px;color:var(--mute);font-size:13px}
+.hide{display:none!important}
+@media (max-width:1060px){.lay{grid-template-columns:1fr}aside{position:static;max-height:none}}
+@media (max-width:640px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}.side .acc{margin-top:0}.set{grid-template-columns:1fr}.artp{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="in"><span class="dot" aria-hidden="true"></span><h1>Esplora l'interfaccia di Claude</h1><span id="prog"></span>
+  <div class="links"><a href="./">Claude Explorer</a><a href="guida.html">📘 Guida al percorso</a></div></div>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-v="finestra" aria-selected="true">La finestra</button>
+  <button class="tab" role="tab" data-v="impostazioni" aria-selected="false">Impostazioni</button>
+  <button class="tab" role="tab" data-v="oltre" aria-selected="false">Oltre la chat</button>
+  <button class="tab" role="tab" data-v="scenari" aria-selected="false">Quando usare cosa</button>
+  <button class="tab" role="tab" data-v="indice" aria-selected="false">Tutte le voci</button>
+  <label class="chk"><input type="checkbox" id="mostra"> mostra i punti attivi</label>
+  <input id="trova" type="search" placeholder="Cerca una funzione…" aria-label="Cerca una funzione">
+ </div>
+</header>
+
+<div class="lay">
+<main>
+
+<section data-view="finestra">
+<p class="hint">Uno schema semplificato di claude.ai, non la pagina vera. Passate il cursore su ogni parte; cliccate per la scheda completa. Provate anche «+» e la scheda dell'artefatto.</p>
+<div class="win">
+ <div class="bar"><i></i><i></i><i></i><span class="url">claude.ai</span></div>
+ <div class="app">
+  <div class="side">
+   <div class="brand">Claude</div>
+   <button class="h" data-id="nuova-chat"><span class="ico">＋</span>Nuovo</button>
+   <button class="h" data-id="cerca"><span class="ico">⌕</span>Cerca</button>
+   <button class="h" data-id="progetti"><span class="ico">▤</span>Progetti</button>
+   <button class="h" data-id="artefatti"><span class="ico">◧</span>Artefatti</button>
+   <button class="h" data-id="pianificate"><span class="ico">◷</span>Pianificate</button>
+   <button class="h" data-id="connettori"><span class="ico">⧉</span>Plugin</button>
+   <div class="lab">Progetti</div>
+   <button class="h" data-id="progetti"><span class="ico">▣</span>Monitoraggio bandi</button>
+   <button class="h" data-id="progetti-beta"><span class="ico">✦</span>Lancio nuovo servizio <small style="color:var(--mute)">beta</small></button>
+   <div class="lab">Recenti</div>
+   <button class="h" data-id="recenti"><span class="rec">Report iscrizioni novembre</span></button>
+   <button class="h" data-id="recenti"><span class="rec">Bozza mail ai fornitori</span></button>
+   <button class="h" data-id="recenti"><span class="rec">Riassunto del bando</span></button>
+   <div class="acc"><button class="h" data-id="account" style="width:100%"><span class="ico">●</span>Il vostro account · Team</button></div>
+  </div>
+  <div class="main">
+   <div class="top">
+    <span class="tit">Report iscrizioni novembre</span>
+    <button class="h pill" data-id="incognito">◌ Incognito</button>
+    <button class="h pill" data-id="condividi">Condividi</button>
+   </div>
+   <div class="conv">
+    <div class="ume">Ti allego le schede di novembre: fammi il report per la direzione, con un grafico.</div>
+    <div class="ai">
+     <p>Ecco il riepilogo: 128 iscritti, 14 in più di ottobre. Ho segnalato due schede incomplete.</p>
+     <button class="h vis" data-id="visual" aria-label="Visual in chat"><span style="height:40%"></span><span style="height:62%"></span><span style="height:55%"></span><span style="height:80%"></span><span style="height:92%"></span></button>
+     <br><button class="h card" data-id="artefatto" id="apriArt"><span class="thumb"></span><span><b>Report iscrizioni</b><small>Documento · clic per aprire</small></span></button>
+     <div class="acts">
+      <button class="h" data-id="risposta">⧉ Copia</button>
+      <button class="h" data-id="pollice">👍</button>
+      <button class="h" data-id="pollice">👎</button>
+      <button class="h" data-id="risposta">↻ Riprova</button>
+     </div>
+    </div>
+   </div>
+   <div class="menu" id="menuPiu" role="menu">
+    <button class="h" data-id="allegati"><span class="ico">📎</span>Aggiungi file o foto</button>
+    <button class="h" data-id="progetti"><span class="ico">▤</span>Aggiungi a un progetto</button>
+    <div class="sep"></div>
+    <button class="h" data-id="ricerca-web"><span class="ico">🌐</span>Ricerca web</button>
+    <button class="h" data-id="research"><span class="ico">🔎</span>Ricerca</button>
+    <button class="h" data-id="connettori-chat"><span class="ico">⇄</span>Plugin › Connettori</button>
+    <button class="h" data-id="skill-chat"><span class="ico">✎</span>Plugin › Skills</button>
+   </div>
+   <div class="comp">
+    <button class="h txt" data-id="casella">Scrivete a Claude: obiettivo, contesto, regole, cosa consegnare…</button>
+    <div class="row">
+     <button class="h pill" data-id="piu" id="btnPiu" aria-haspopup="true" aria-expanded="false">＋</button>
+     <span class="sp"></span>
+     <button class="h pill" data-id="modello">Sonnet</button>
+     <button class="h pill" data-id="impegno">Medio</button>
+     <button class="h pill" data-id="auto-manuale">Manuale</button>
+     <span class="send" aria-hidden="true">↑</span>
+    </div>
+   </div>
+   <div class="artp" id="artp">
+    <div class="ah"><b>Report iscrizioni</b><span class="pill">Documento</span><button class="h pill x" id="chiudiArt" data-id="artefatto">Chiudi ✕</button></div>
+    <div class="kinds">
+     <button class="h pill" data-id="artefatto">Docs</button><button class="h pill" data-id="artefatto">Slides</button><button class="h pill" data-id="artefatto">Sheets</button><button class="h pill" data-id="artefatto">Whiteboards</button><button class="h pill" data-id="artefatto">Motion</button><button class="h pill" data-id="artefatto">App</button>
+     <button class="h pill" data-id="condividi">Condividi / esporta</button>
+    </div>
+    <div class="doc"></div><div style="height:12px"></div>
+   </div>
+  </div>
+ </div>
+</div>
+</section>
+
+<section data-view="impostazioni" class="hide">
+<p class="hint">Le impostazioni che contano nel corso, più la pagina Plugin (connettori e skill), che da fine novembre 2026 sta nella barra laterale. Cliccate una voce a sinistra o un'opzione a destra.</p>
+<div class="win">
+ <div class="bar"><i></i><i></i><i></i><span class="url">claude.ai › Impostazioni</span></div>
+ <div class="set">
+  <nav id="setnav"></nav>
+  <div class="pane" id="setpane"></div>
+ </div>
+</div>
+</section>
+
+<section data-view="oltre" class="hide">
+<p class="hint">Claude non sta solo nella chat del browser: app desktop, Claude Code, il browser, Excel e PowerPoint. Più sotto, i concetti per costruire agenti e lavorare in sicurezza.</p>
+<div class="oltre" id="oltre"></div>
+</section>
+
+<section data-view="scenari" class="hide">
+<p class="hint">Un lavoro, la strada più semplice per farlo e l'alternativa. Regola del corso: si parte dalla chat e si sale solo quando serve.</p>
+<div class="scen" id="scen"></div>
+</section>
+
+<section data-view="indice" class="hide">
+<p class="hint">Tutte le voci, in ordine alfabetico. In verde quelle che avete già aperto (il segno resta solo in questo browser).</p>
+<div class="idx" id="idx"></div>
+</section>
+
+</main>
+<aside id="pan" aria-live="polite"><p class="vuoto">Passate il cursore su una parte dello schema per una spiegazione breve. Cliccate per aprire qui la scheda completa: cos'è, come si usa, quando sceglierla e quando no, casi d'uso, prompt da copiare o da provare in Claude.</p></aside>
+</div>
+<div id="tip" role="tooltip"></div>
+<footer>Schema didattico del corso Mastering Claude · Fondazione IFAB · funzioni, menu e piani di dicembre 2026: cambiano spesso, verificate nel vostro account.</footer>
+
+<script type="application/json" id="dati">{{DATI}}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('dati').textContent);
+const S={};D.schede.forEach(s=>S[s.id]=s);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let viste=new Set();try{viste=new Set(JSON.parse(localStorage.getItem('explorer.viste')||'[]'))}catch(e){}
+function salva(){try{localStorage.setItem('explorer.viste',JSON.stringify([...viste]))}catch(e){}}
+function prog(){const n=D.schede.filter(s=>viste.has(s.id)).length;$('#prog').textContent='Esplorate '+n+' di '+D.schede.length;$$('.h[data-id]').forEach(h=>h.classList.toggle('vista',viste.has(h.dataset.id)))}
+
+/* ---------- impostazioni: menu costruito dai dati ---------- */
+const SET=D.impostazioni;
+function setView(i){
+ const g=SET[i];$('#setpane').innerHTML='<h3>'+esc(g.titolo)+'</h3>'+g.voci.map(v=>{const s=S[v.id]||{};return '<button class="h opt" data-id="'+v.id+'"><span><b>'+esc(v.etichetta||s.nome)+'</b><small>'+esc(v.nota||s.breve||'')+'</small></span>'+(v.tg==null?'':'<span class="tg'+(v.tg?'':' off')+'"></span>')+'</button>'}).join('');
+ $$('#setnav .h').forEach((b,k)=>b.classList.toggle('sel',k===i));bind($('#setpane'));
+}
+$('#setnav').innerHTML=SET.map((g,i)=>'<button class="h" data-set="'+i+'" data-id="'+g.voci[0].id+'">'+esc(g.titolo)+'</button>').join('');
+$$('#setnav .h').forEach(b=>b.addEventListener('click',()=>setView(+b.dataset.set)));
+setView(0);
+
+/* ---------- oltre la chat ---------- */
+$('#oltre').innerHTML=D.oltre.map(g=>'<div class="box"><h3>'+esc(g.titolo)+'</h3>'+(g.mini?'<div class="mini"><div class="mb">'+esc(g.mini)+'</div><div class="mc"><div></div><div>Claude</div></div></div>':'')+g.voci.map(id=>{const s=S[id];return s?'<button class="h" data-id="'+id+'"><b>'+esc(s.nome)+'</b><small>'+esc(s.breve)+'</small></button>':''}).join('')+'</div>').join('');
+
+/* ---------- scenari ---------- */
+$('#scen').innerHTML=D.scenari.map((c,i)=>{const s=S[c.strada]||{nome:c.strada},a=c.alternativa&&S[c.alternativa.usa];
+ return '<div class="sc"><q>'+esc(c.situazione)+'</q><button class="go" data-open="'+esc(c.strada)+'">→ '+esc(s.nome)+'</button><small>'+esc(c.perche)+'</small>'+(a?'<div class="alt">Altrimenti <button data-open="'+esc(c.alternativa.usa)+'">'+esc(a.nome)+'</button>: '+esc(c.alternativa.quando)+'</div>':'')+(c.prompt?'<div class="pr"><pre>'+esc(c.prompt)+'</pre><div class="pb"><button data-copy="'+i+'">Copia</button><button data-try="'+i+'">Prova in Claude</button></div></div>':'')+'</div>'}).join('');
+$$('#scen [data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open,true));
+$$('#scen [data-copy]').forEach(b=>b.onclick=()=>copia(D.scenari[+b.dataset.copy].prompt,b));
+$$('#scen [data-try]').forEach(b=>b.onclick=()=>prova(D.scenari[+b.dataset.try].prompt));
+
+/* ---------- indice ---------- */
+function indice(){const L=[...D.schede].sort((a,b)=>a.nome.localeCompare(b.nome,'it'));$('#idx').innerHTML=L.map(s=>'<button data-open="'+s.id+'" class="'+(viste.has(s.id)?'ok':'')+'">'+(viste.has(s.id)?'✓ ':'')+esc(s.nome)+'</button>').join('');$$('#idx [data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open,true))}
+indice();
+
+/* ---------- tooltip e scheda ---------- */
+const tip=$('#tip');
+function bind(root){root.querySelectorAll('.h[data-id]').forEach(h=>{if(h._b)return;h._b=1;
+ const s=()=>S[h.dataset.id];
+ h.addEventListener('mouseenter',e=>{const x=s();if(!x)return;tip.innerHTML='<b>'+esc(x.nome)+'</b>'+esc(x.breve);tip.style.display='block';pos(e)});
+ h.addEventListener('mousemove',pos);h.addEventListener('mouseleave',()=>tip.style.display='none');
+ h.addEventListener('focus',()=>{const x=s();if(!x)return;const r=h.getBoundingClientRect();tip.innerHTML='<b>'+esc(x.nome)+'</b>'+esc(x.breve);tip.style.display='block';tip.style.left=Math.min(r.left,innerWidth-310)+'px';tip.style.top=(r.bottom+8)+'px'});
+ h.addEventListener('blur',()=>tip.style.display='none');
+ h.addEventListener('click',e=>{if(h.dataset.set==null)apri(h.dataset.id)});
+})}
+function pos(e){tip.style.left=Math.min(e.clientX+14,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-90)+'px'}
+function li(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}
+function apri(id,scroll){
+ const s=S[id];if(!s)return;tip.style.display='none';
+ viste.add(id);salva();prog();indice();
+ $$('.h[data-id]').forEach(h=>h.classList.toggle('sel',h.dataset.id===id));
+ let h='<h2>'+esc(s.nome)+'</h2>'+(s.dove?'<div class="dove">'+esc(s.dove)+'</div>':'');
+ h+='<div class="badges">'+(s.incontri||[]).map(n=>'<span class="bd">Incontro '+n+'</span>').join('')+(s.piani?'<span class="bd pl">'+esc(s.piani)+'</span>':'')+'</div>';
+ h+='<p>'+esc(s.cose)+'</p>';
+ if(s.come&&s.come.length)h+='<h4>Come si usa</h4><ol>'+s.come.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+ if(s.quando&&s.quando.length)h+='<h4>Quando sceglierla</h4>'+li(s.quando);
+ if(s.invece&&s.invece.length)h+='<h4>Quando invece…</h4><ul class="inv">'+s.invece.map(v=>'<li>'+esc(v.situazione)+' → '+(S[v.usa]?'<button data-open="'+esc(v.usa)+'">'+esc(S[v.usa].nome)+'</button>':esc(v.usa))+(v.perche?'. '+esc(v.perche):'')+'</li>').join('')+'</ul>';
+ if(s.casi&&s.casi.length)h+='<h4>Casi d’uso</h4>'+s.casi.map(c=>'<div class="caso"><b>'+esc(c.titolo)+'</b>'+esc(c.testo)+'</div>').join('');
+ if(s.prompt&&s.prompt.length)h+='<h4>Prompt da provare</h4>'+s.prompt.map((p,i)=>'<div class="pr"><div class="pt">'+esc(p.titolo)+'</div><pre>'+esc(p.testo)+'</pre><div class="pb"><button data-pc="'+i+'">Copia</button><button data-pt="'+i+'">Prova in Claude</button></div></div>').join('');
+ if(s.attenzione&&s.attenzione.length)h+='<h4>Attenzione</h4>'+s.attenzione.map(x=>'<div class="warn">'+esc(x)+'</div>').join('');
+ if(s.guida&&s.guida.length)h+='<h4>Nella guida</h4><p class="gl">'+s.guida.map(a=>'<a href="guida.html#'+esc(a)+'" target="_blank" rel="noopener">'+esc(D.ancore[a]||a)+'</a>').join(' · ')+'</p>';
+ const P=$('#pan');P.innerHTML=h;P.scrollTop=0;
+ P.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open,true));
+ P.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>copia(s.prompt[+b.dataset.pc].testo,b));
+ P.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>prova(s.prompt[+b.dataset.pt].testo));
+ if(scroll&&innerWidth<1060)P.scrollIntoView({behavior:'smooth'});
+ history.replaceState(null,'','#'+id);
+}
+function copia(t,b){const ok=()=>{const o=b.textContent;b.textContent='Copiato';setTimeout(()=>b.textContent=o,1800)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,ok);else ok()}
+function prova(t){window.open('https://claude.ai/new?q='+encodeURIComponent(t),'_blank','noopener')}
+
+/* ---------- menu «+» e artefatto ---------- */
+const menu=$('#menuPiu'),bp=$('#btnPiu');
+bp.addEventListener('click',()=>{const o=menu.classList.toggle('open');bp.setAttribute('aria-expanded',o)});
+$('#apriArt').addEventListener('click',()=>$('#artp').classList.add('open'));
+$('#chiudiArt').addEventListener('click',e=>{e.stopPropagation();$('#artp').classList.remove('open')});
+
+/* ---------- viste, ricerca, punti ---------- */
+function vista(v){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));$$('section[data-view]').forEach(s=>s.classList.toggle('hide',s.dataset.view!==v))}
+$$('.tab').forEach(t=>t.onclick=()=>{vista(t.dataset.v);scrollTo(0,0)});
+$('#mostra').onchange=e=>document.body.classList.toggle('mostra',e.target.checked);
+$('#trova').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;
+ const hit=D.schede.find(s=>(s.nome+' '+s.breve).toLowerCase().includes(q))||D.schede.find(s=>JSON.stringify(s).toLowerCase().includes(q));
+ if(hit)apri(hit.id)});
+$('#trova').addEventListener('keydown',e=>{if(e.key==='Enter'){vista('indice')}});
+bind(document);prog();
+const h0=location.hash.slice(1);if(S[h0])apri(h0);
+})();
+</script>
+</body>
+</html>
